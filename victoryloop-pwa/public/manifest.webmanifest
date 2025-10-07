@@ -1,0 +1,10 @@
+{
+  "name": "Victory Loop",
+  "short_name": "VictoryLoop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#523591",
+  "icons": []
+}
+

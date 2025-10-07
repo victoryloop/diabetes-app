@@ -1,0 +1,181 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+enum Role { PATIENT CLINICIAN ADMIN }
+enum PaymentProvider { STRIPE FLW }
+enum PaymentStatus { PENDING SUCCESS FAILED REFUNDED }
+enum EscalationStatus { OPEN ACKED RESOLVED }
+
+model Hospital {
+  id        String  @id @default(cuid())
+  code      String  @unique
+  name      String
+  lat       Float?
+  lng       Float?
+  contacts  Contact[]
+  patients  Patient[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        String  @id @default(cuid())
+  email     String  @unique
+  password  String
+  role      Role    @default(PATIENT)
+  profile   Patient?
+  createdAt DateTime @default(now())
+}
+
+model Patient {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+  hospitalId   String
+  hospital     Hospital @relation(fields: [hospitalId], references: [id])
+  patientCode  String   @unique
+  name         String
+  age          Int?
+  address      String?
+  phone        String?
+  qrPng        String?
+  readings     Reading[]
+  hba1c        Hba1c[]
+  meds         Medication[]
+  goals        Goal[]
+  alerts       Alert[]
+  createdAt    DateTime @default(now())
+  preference   Preference?
+  schedules    MedicationSchedule[]
+  escalations  Escalation[]
+}
+
+model Reading {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  type       String
+  value      Float
+  unit       String
+  note       String?
+  createdAt  DateTime @default(now())
+}
+
+model Hba1c {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  value      Float
+  createdAt  DateTime @default(now())
+}
+
+model Medication {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  name       String
+  dose       String
+  schedule   String
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model Goal {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  name       String
+  target     String
+  createdAt  DateTime @default(now())
+}
+
+model Alert {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  summary    String
+  severity   String
+  createdAt  DateTime @default(now())
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  provider   PaymentProvider
+  status     PaymentStatus @default(PENDING)
+  amount     Int
+  currency   String
+  txRef      String  @unique
+  customerId String?
+  patientId  String?
+  createdAt  DateTime @default(now())
+}
+
+model Contact {
+  id         String   @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id])
+  name       String
+  role       String
+  phone      String?
+  email      String?
+}
+
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  source     String
+  payload    Json
+  createdAt  DateTime @default(now())
+}
+
+model PushSubscription {
+  id         String   @id @default(cuid())
+  patientId  String?
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entity     String?
+  entityId   String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+}
+
+model Preference {
+  id         String   @id @default(cuid())
+  patientId  String   @unique
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  lang       String   @default("en")     // en | fr
+  unit       String   @default("mg/dL")  // mg/dL | mmol/L
+}
+
+model MedicationSchedule {
+  id           String   @id @default(cuid())
+  patientId    String
+  patient      Patient  @relation(fields: [patientId], references: [id])
+  medicationId String?
+  name         String
+  times        Json     // ["06:30","18:30"]
+  daysOfWeek   Json     // [0..6]
+  timezone     String   @default("Africa/Douala")
+  active       Boolean  @default(true)
+  lastNotified DateTime?
+  createdAt    DateTime @default(now())
+}
+
+model Escalation {
+  id           String   @id @default(cuid())
+  patientId    String
+  patient      Patient  @relation(fields: [patientId], references: [id])
+  readingId    String?
+  reason       String
+  status       EscalationStatus @default(OPEN)
+  assignedTo   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+

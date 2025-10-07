@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import { hospitalsRouter } from '../modules/hospitals/routes';
+import { authRouter } from '../modules/auth/routes';
+import { patientsRouter } from '../modules/patients/routes';
+import { readingsRouter } from '../modules/readings/routes';
+import { alertsRouter } from '../modules/alerts/routes';
+import { aiRouter } from '../modules/ai/routes';
+import { stripeRouter } from '../modules/payments/stripe';
+import { flwRouter } from '../modules/payments/flutterwave';
+import { pushRouter } from '../modules/webpush/routes';
+import { clinicianRouter } from '../modules/clinician/routes';
+import { medsRouter } from '../modules/meds/routes';
+import { prefsRouter } from '../modules/prefs/routes';
+import { bridgeRouter } from '../modules/device-bridge/routes';
+
+export const router = Router();
+router.use('/hospitals', hospitalsRouter);
+router.use('/auth', authRouter);
+router.use('/patients', patientsRouter);
+router.use('/readings', readingsRouter);
+router.use('/alerts', alertsRouter);
+router.use('/ai', aiRouter);
+router.use('/payments/stripe', stripeRouter);
+router.use('/payments/flutterwave', flwRouter);
+router.use('/push', pushRouter);
+router.use('/clinician', clinicianRouter);
+router.use('/meds', medsRouter);
+router.use('/prefs', prefsRouter);
+router.use('/bridge', bridgeRouter);
+
